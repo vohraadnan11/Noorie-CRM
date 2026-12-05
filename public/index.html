@@ -3,869 +3,181 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Noorie CRM — Customer Ledger</title>
+<title>Noorie CRM</title>
 <link rel="manifest" href="/manifest.json">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Noorie CRM">
-<link rel="apple-touch-icon" href="https://raw.githubusercontent.com/vohraadnan11/Noorie-CRM/main/public/round%20logo.jpg">
+<link rel="apple-touch-icon" href="/round%20logo.jpg">
 <meta name="theme-color" content="#1F3A34">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-  :root{
-    --ink:#1F3A34;
-    --ink-deep:#152722;
-    --paper:#F6F2E9;
-    --paper-line:#DCD4C0;
-    --text:#2B2620;
-    --text-soft:#6B6455;
-    --gold:#C99A3E;
-    --gold-deep:#A87F2C;
-    --sage:#8FA69B;
-    --whatsapp:#25D366;
-    --whatsapp-deep:#1DA851;
-    --danger:#B4543A;
-    --radius:10px;
-  }
-  *{box-sizing:border-box;}
-  body{
-    margin:0;
-    background:var(--ink);
-    background-image:
-      radial-gradient(circle at 15% 0%, rgba(201,154,62,0.08), transparent 40%),
-      radial-gradient(circle at 85% 100%, rgba(143,166,155,0.10), transparent 45%);
-    color:var(--text);
-    font-family:'Inter', sans-serif;
-    min-height:100vh;
-    padding:32px 16px 64px;
-    display:flex;
-    justify-content:center;
-  }
-  .app{ width:100%; max-width:440px; }
-
-  header.top{
-    text-align:center;
-    margin-bottom:24px;
-    color:var(--paper);
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-  }
-  header.top .logo{
-    width:56px; height:56px;
-    border-radius:50%;
-    background:var(--paper);
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    margin-bottom:10px;
-    overflow:hidden;
-    border:2px solid var(--gold);
-  }
-  header.top .logo img{ width:100%; height:100%; object-fit:cover; }
-  header.top .logo span{
-    font-family:'Zilla Slab', serif;
-    font-weight:700;
-    font-size:20px;
-    color:var(--ink);
-  }
-  header.top .eyebrow{
-    font-family:'IBM Plex Mono', monospace;
-    font-size:12px;
-    letter-spacing:0.18em;
-    text-transform:uppercase;
-    color:var(--gold);
-    margin-bottom:6px;
-  }
-  header.top h1{
-    font-family:'Zilla Slab', serif;
-    font-weight:700;
-    font-size:28px;
-    margin:0;
-    letter-spacing:0.01em;
-  }
-  header.top p{
-    font-size:14px;
-    color:var(--sage);
-    margin:6px 0 0;
-  }
-
-  .card{
-    background:var(--paper);
-    border-radius:var(--radius);
-    padding:20px;
-    box-shadow:0 18px 40px rgba(0,0,0,0.28);
-    margin-bottom:16px;
-  }
-
-  .search-card h2{
-    font-family:'Zilla Slab', serif;
-    font-size:17px;
-    margin:0 0 12px;
-    display:flex;
-    align-items:center;
-    gap:8px;
-  }
-  .search-card h2 .dot{
-    width:7px;height:7px;border-radius:50%;
-    background:var(--gold);
-    display:inline-block;
-  }
-
-  .btn{
-    font-family:'Inter', sans-serif;
-    font-weight:600;
-    font-size:15px;
-    border:none;
-    border-radius:8px;
-    padding:12px 16px;
-    cursor:pointer;
-    transition:transform .12s ease, box-shadow .12s ease;
-  }
-  .btn:active{ transform:scale(0.98); }
-  .btn:disabled{ opacity:0.6; cursor:default; }
-  .btn-primary{ background:var(--ink); color:var(--paper); width:100%; }
-  .btn-primary:hover{ background:var(--ink-deep); }
-  .btn-gold{ background:var(--gold); color:var(--ink-deep); width:100%; }
-  .btn-gold:hover{ background:var(--gold-deep); }
-  .btn-whatsapp{
-    background:var(--whatsapp); color:#fff; width:100%;
-    display:flex; align-items:center; justify-content:center; gap:8px;
-  }
-  .btn-whatsapp:hover{ background:var(--whatsapp-deep); }
-  .btn-ghost{
-    background:transparent; color:var(--text-soft);
-    border:1px solid var(--paper-line); width:100%;
-  }
-  .btn-back{
-    background:var(--sage); color:var(--ink-deep);
-    width:100%; margin-bottom:16px; font-size:15px; padding:14px 16px;
-  }
-  .btn-back:hover{ filter:brightness(0.95); }
-  .btn-row{ display:flex; gap:8px; margin-top:8px; }
-  .btn-row .btn{ flex:1; font-size:12.5px; padding:10px 8px; }
-
-  .manual-row{ display:flex; gap:8px; }
-  .manual-row input{
-    flex:1;
-    font-family:'IBM Plex Mono', monospace;
-    font-size:15px;
-    padding:10px 12px;
-    border-radius:8px;
-    border:1px solid var(--paper-line);
-    background:#fff;
-    color:var(--text);
-  }
-  .manual-row input:focus{ outline:2px solid var(--gold); outline-offset:1px; }
-  .manual-row button{ padding:10px 14px; width:auto !important; flex-shrink:0; }
-
-  .hint{
-    margin-top:8px;
-    font-family:'IBM Plex Mono', monospace;
-    font-size:12px;
-    color:var(--text-soft);
-  }
-
-  .receipt{ display:none; }
-  .receipt.active{ display:block; }
-
-  .cust-head{
-    display:flex;
-    justify-content:space-between;
-    align-items:flex-start;
-    border-bottom:1.5px dashed var(--paper-line);
-    padding-bottom:14px;
-    margin-bottom:14px;
-  }
-  .cust-head h2{ font-family:'Zilla Slab', serif; font-size:22px; margin:0 0 2px; }
-  .cust-head .code{ font-family:'IBM Plex Mono', monospace; font-size:12px; color:var(--text-soft); }
-  .vip-pill{
-    background:var(--ink); color:var(--gold);
-    font-family:'IBM Plex Mono', monospace; font-size:12px; font-weight:600;
-    padding:6px 10px; border-radius:20px; white-space:nowrap;
-  }
-  .vip-pill.inactive{ background:var(--paper-line); color:var(--text-soft); }
-
-  .hist-label{
-    font-family:'IBM Plex Mono', monospace; font-size:11px; letter-spacing:0.14em;
-    text-transform:uppercase; color:var(--text-soft); margin-bottom:8px;
-  }
-  .ledger-line{
-    display:flex; align-items:baseline; gap:6px; padding:6px 0;
-    font-family:'IBM Plex Mono', monospace; font-size:14px;
-  }
-  .ledger-line .date{ color:var(--text-soft); flex-shrink:0; }
-  .ledger-line .fill{ flex:1; border-bottom:1px dotted var(--paper-line); transform:translateY(-3px); }
-  .ledger-line .amt{ font-weight:600; flex-shrink:0; }
-  .empty-hist{ font-family:'IBM Plex Mono', monospace; font-size:13px; color:var(--text-soft); padding:8px 0; }
-
-  .disc-btns{ display:flex; gap:8px; margin-top:10px; }
-  .disc-btn{
-    flex:1; padding:10px 6px; font-size:13px; font-weight:600;
-    border-radius:8px; border:2px solid var(--paper-line);
-    background:#fff; color:var(--text-soft); cursor:pointer; transition:all .12s;
-    font-family:'IBM Plex Mono',monospace;
-  }
-  .disc-btn:hover{ border-color:var(--gold); color:var(--text); }
-  .disc-btn.selected{ border-color:var(--gold); background:var(--gold); color:var(--ink-deep); }
-  .purchase-summary{
-    margin-top:12px; background:#fff; border:1.5px solid var(--gold);
-    border-radius:8px; padding:12px 14px; display:none;
-  }
-  .purchase-summary.active{ display:block; }
-  .summary-row{ display:flex; justify-content:space-between; font-size:13.5px; margin-bottom:6px; }
-  .summary-row:last-child{ margin-bottom:0; font-weight:700; font-size:15px; border-top:1px dashed var(--paper-line); padding-top:8px; margin-top:4px; }
-
-  .add-form{ margin-top:16px; border-top:1.5px dashed var(--paper-line); padding-top:14px; }
-  .add-form h3{ font-family:'Zilla Slab', serif; font-size:16px; margin:0 0 10px; }
-  .add-form label{
-    display:block; font-family:'IBM Plex Mono', monospace; font-size:11px;
-    letter-spacing:0.1em; text-transform:uppercase; color:var(--text-soft); margin-bottom:5px;
-  }
-  .amt-row{ display:flex; gap:8px; }
-  .amt-row input{
-    flex:1; font-family:'IBM Plex Mono', monospace; font-size:16px;
-    padding:10px 12px; border-radius:8px; border:1px solid var(--paper-line); background:#fff; color:var(--text);
-  }
-  .name-row input{
-    width:100%; font-family:'Inter',sans-serif; font-size:15px;
-    padding:9px 10px; border-radius:8px; border:1px solid var(--paper-line); background:#fff;
-    margin-bottom:10px;
-  }
-
-  .whatsapp-section{ margin-top:16px; border-top:1.5px dashed var(--paper-line); padding-top:14px; }
-  .whatsapp-section h3{ font-family:'Zilla Slab', serif; font-size:16px; margin:0 0 10px; }
-
-  .toast{
-    display:none; margin-top:10px; font-family:'IBM Plex Mono', monospace;
-    font-size:13px; padding:8px 10px; border-radius:6px; background:var(--ink); color:var(--paper);
-  }
-  .toast.show{ display:block; }
-
-  /* PIN overlay */
-  #pinOverlay{
-    position:fixed; inset:0; z-index:9999;
-    background:rgba(21,39,34,0.82); backdrop-filter:blur(4px);
-    display:flex; align-items:center; justify-content:center;
-  }
-  #pinOverlay.hidden{ display:none; }
-  .pin-box{
-    background:var(--paper); border-radius:var(--radius);
-    padding:32px 28px; width:290px; max-width:90vw;
-    box-shadow:0 18px 40px rgba(0,0,0,0.35); text-align:center;
-  }
-  .pin-box img{ width:68px; height:68px; border-radius:50%; object-fit:cover; margin-bottom:14px; border:2px solid var(--gold); }
-  .pin-box h2{ font-family:'Zilla Slab',serif; font-size:19px; margin:0 0 4px; }
-  .pin-box p{ font-size:13px; color:var(--text-soft); margin:0 0 18px; }
-  .pin-box input{
-    width:100%; box-sizing:border-box; padding:12px; font-size:18px;
-    text-align:center; letter-spacing:6px; border-radius:8px;
-    border:1px solid var(--paper-line); margin-bottom:12px;
-    font-family:'IBM Plex Mono',monospace;
-  }
-  .pin-box .pin-err{ color:var(--danger); font-size:12px; margin:-6px 0 12px; display:none; }
-  .pin-box .pin-status{ font-size:12px; color:var(--text-soft); margin:8px 0 0; min-height:16px; }
-
-  .switch-btn{
-    background:none; border:none; color:var(--sage); font-family:'IBM Plex Mono', monospace;
-    font-size:13px; cursor:pointer; padding:8px 0; text-align:center; width:100%;
-  }
-  .switch-btn:hover{ color:var(--gold); }
-
-  .disclaim{
-    text-align:center; font-size:12px; color:var(--sage); opacity:0.7;
-    font-family:'IBM Plex Mono', monospace; margin-top:8px; line-height:1.6;
-  }
+  :root{ --ink:#1F3A34; --paper:#F6F2E9; --line:#DCD4C0; --text:#2B2620; --soft:#6B6455; --gold:#C99A3E; }
+  *{ box-sizing:border-box; }
+  body{ margin:0; min-height:100vh; background:var(--ink); color:var(--text);
+    font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; font-size:17px;
+    display:flex; justify-content:center; padding:24px 14px 48px; }
+  .app{ width:100%; max-width:480px; }
+  header{ text-align:center; color:var(--paper); margin-bottom:18px; }
+  header img{ width:64px; height:64px; border-radius:50%; border:2px solid var(--gold); object-fit:cover; }
+  header h1{ margin:8px 0 0; font-size:22px; }
+  .card{ background:var(--paper); border-radius:12px; padding:20px; box-shadow:0 12px 30px rgba(0,0,0,.25); }
+  label{ display:block; font-size:13px; font-weight:600; color:var(--soft); margin:14px 0 6px; text-transform:uppercase; letter-spacing:.06em; }
+  label:first-child{ margin-top:0; }
+  input{ width:100%; padding:14px; font-size:20px; border:1px solid var(--line); border-radius:10px; background:#fff; color:var(--text); }
+  input:focus{ outline:2px solid var(--gold); }
+  .status{ font-size:14px; color:var(--soft); margin-top:6px; min-height:18px; }
+  .status.ok{ color:#1F7A4D; font-weight:600; }
+  .chips{ display:flex; gap:8px; margin-top:10px; }
+  .chip{ flex:1; padding:12px 0; font-size:16px; font-weight:600; border:2px solid var(--line); background:#fff; border-radius:10px; cursor:pointer; color:var(--soft); }
+  .chip.on{ background:var(--gold); border-color:var(--gold); color:#1F2A26; }
+  .summary{ margin-top:12px; padding:12px 14px; background:#fff; border:1.5px solid var(--gold); border-radius:10px; display:none; }
+  .summary.on{ display:block; }
+  .summary div{ display:flex; justify-content:space-between; margin:3px 0; }
+  .summary .total{ font-weight:700; border-top:1px dashed var(--line); padding-top:6px; margin-top:6px; }
+  button.save{ width:100%; margin-top:16px; padding:16px; font-size:18px; font-weight:700; border:none; border-radius:10px; background:var(--ink); color:var(--paper); cursor:pointer; }
+  button.save:disabled{ opacity:.5; }
+  .toast{ margin-top:12px; padding:10px 12px; border-radius:8px; background:var(--ink); color:var(--paper); font-size:15px; display:none; }
+  .toast.on{ display:block; }
+  .hist{ margin-top:18px; }
+  .hist h3{ margin:0 0 8px; font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:var(--soft); }
+  .row{ display:flex; justify-content:space-between; padding:7px 0; border-bottom:1px dotted var(--line); font-size:16px; }
+  @media (min-width:768px){ body{ font-size:19px; padding-top:48px; } .app{ max-width:560px; } }
 </style>
 </head>
 <body>
 <div class="app">
-
-  <header class="top">
-    <div class="logo">
-      <img src="/round%20logo.jpg" alt="Noorie">
-    </div>
-    <div class="eyebrow">Noorie Enterprise</div>
-    <h1>Customer Ledger</h1>
-    <p>Search by phone number</p>
+  <header>
+    <img src="/round%20logo.jpg" alt="Noorie">
+    <h1>Noorie Enterprise</h1>
   </header>
 
-  <div class="card search-card" id="searchCard">
-    <h2><span class="dot"></span>Find customer</h2>
-    <div class="manual-row">
-      <input type="tel" id="phoneInput" placeholder="10-digit phone number" inputmode="numeric" maxlength="10" />
-      <button class="btn btn-primary" id="lookupBtn">Search</button>
+  <div class="card">
+    <label for="phone">Mobile number</label>
+    <input id="phone" type="tel" inputmode="numeric" maxlength="10" placeholder="10-digit number" autocomplete="off">
+    <div class="status" id="status"></div>
+
+    <label for="name" id="nameLabel" style="display:none;">Customer name</label>
+    <input id="name" type="text" placeholder="Name" style="display:none;" autocomplete="off">
+
+    <label for="amount">Amount (₹)</label>
+    <input id="amount" type="number" inputmode="numeric" min="0" placeholder="0">
+
+    <div class="chips">
+      <button class="chip" data-pct="10">10%</button>
+      <button class="chip" data-pct="15">15%</button>
+      <button class="chip" data-pct="20">20%</button>
     </div>
-    <div class="hint">If the number isn't found, you'll be asked to add the customer.</div>
-  </div>
-
-  <div class="card receipt" id="receiptCard">
-    <button class="btn btn-back" id="backBtnTop">← Back to search</button>
-
-    <div class="cust-head">
-      <div style="flex:1;">
-        <h2 id="custName">—</h2>
-        <div class="code" id="custPhone">—</div>
-        <div id="newCustRow" style="display:none; margin-top:8px;">
-          <label style="display:block; font-family:'IBM Plex Mono', monospace; font-size:10px; letter-spacing:0.1em; text-transform:uppercase; color:var(--text-soft); margin-bottom:5px;">New customer — enter name</label>
-          <input type="text" id="newCustName" class="name-row" placeholder="e.g. Priya Shah" style="margin-bottom:0;" />
-        </div>
-      </div>
-    </div>
-
-    <div class="hist-label">Purchase history</div>
-    <div id="historyList"></div>
-
-    <div class="add-form">
-      <h3>Add today's purchase</h3>
-      <label for="newAmt">Amount (₹)</label>
-      <div class="amt-row">
-        <input type="number" id="newAmt" placeholder="0" min="0" step="1" />
-      </div>
-      <div class="disc-btns">
-        <button class="disc-btn" data-pct="10">10% off</button>
-        <button class="disc-btn" data-pct="15">15% off</button>
-        <button class="disc-btn" data-pct="20">20% off</button>
-      </div>
-      <div class="purchase-summary" id="purchaseSummary">
-        <div class="summary-row">
-          <span>Original amount</span>
-          <span id="summaryOriginal">—</span>
-        </div>
-        <div class="summary-row" id="summaryDiscountRow">
-          <span id="summaryDiscountLabel">Discount</span>
-          <span id="summaryDiscountAmt">—</span>
-        </div>
-        <div class="summary-row">
-          <span>Total to save</span>
-          <span id="summaryFinal">—</span>
-        </div>
-      </div>
-      <button class="btn btn-gold" id="addPurchaseBtn" style="width:100%; margin-top:12px;">Add purchase</button>
+    <div class="summary" id="summary">
+      <div><span>Amount</span><span id="sAmt"></span></div>
+      <div id="sDiscRow"><span id="sDiscLbl"></span><span id="sDisc"></span></div>
+      <div class="total"><span>Total</span><span id="sTotal"></span></div>
     </div>
 
-    <div class="whatsapp-section">
-      <h3>WhatsApp</h3>
-      <button class="btn btn-whatsapp" id="waChatBtn">Open chat with customer</button>
-      <div class="btn-row">
-        <button class="btn btn-ghost" id="waBillBtn">Send bill copy</button>
-        <button class="btn btn-ghost" id="waRewardBtn">Send discount status</button>
-      </div>
-    </div>
-
+    <button class="save" id="save">Save</button>
     <div class="toast" id="toast"></div>
 
-    <button class="switch-btn" id="scanAnotherBtn">← Search a different customer</button>
+    <div class="hist" id="hist" style="display:none;">
+      <h3>Previous purchases</h3>
+      <div id="histList"></div>
+    </div>
   </div>
-
-  <footer class="disclaim">
-    Discounts: select 10%, 15%, or 20% before adding a purchase — the discounted total is saved automatically.
-  </footer>
-
 </div>
 
 <script>
-  /* ---- PIN overlay ---- */
-  function isPinCookieSet(){
-    return document.cookie.split(';').some(c => c.trim().startsWith('noorie_auth='));
+const $ = id => document.getElementById(id);
+const rupee = n => '₹' + Number(n).toLocaleString('en-IN');
+let known = null;   // customer record for the current number, or null if new
+let pct = 0;
+
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('on'); setTimeout(()=>t.classList.remove('on'),3500); }
+
+function fmtDate(d){
+  let s = d.includes('T') ? d : d.replace(' ','T');
+  if(!/Z$|[+-]\d\d:\d\d$/.test(s)) s += 'Z';
+  const dt = new Date(s);
+  return isNaN(dt) ? d : dt.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});
+}
+
+function updateSummary(){
+  const amt = parseFloat($('amount').value);
+  if(!amt || amt<=0){ $('summary').classList.remove('on'); return; }
+  const disc = pct ? Math.round(amt*pct/100) : 0;
+  $('sAmt').textContent = rupee(amt);
+  $('sDiscRow').style.display = pct ? 'flex' : 'none';
+  $('sDiscLbl').textContent = `Discount (${pct}%)`;
+  $('sDisc').textContent = '− ' + rupee(disc);
+  $('sTotal').textContent = rupee(amt-disc);
+  $('summary').classList.add('on');
+}
+
+function showHistory(h){
+  $('hist').style.display = h.length ? 'block' : 'none';
+  $('histList').innerHTML = [...h].reverse().slice(0,8)
+    .map(p=>`<div class="row"><span>${fmtDate(p.date)}</span><b>${rupee(p.amount)}</b></div>`).join('');
+}
+
+async function lookup(phone){
+  $('status').className='status'; $('status').textContent='Checking…';
+  try{
+    const r = await fetch('/api/customer?phone='+encodeURIComponent(phone));
+    if(!r.ok) throw 0;
+    const d = await r.json();
+    if(phone !== $('phone').value) return; // number changed meanwhile
+    known = d.isNew ? null : d;
+    const isNew = !!d.isNew;
+    $('name').style.display = $('nameLabel').style.display = isNew ? 'block' : 'none';
+    $('status').className = 'status ok';
+    $('status').textContent = isNew ? 'New customer — enter name' : d.name;
+    showHistory(d.history || []);
+  }catch(e){
+    $('status').className='status'; $('status').textContent='Could not reach server — try again.';
   }
+}
 
-  async function submitPin(){
-    const pinInput  = document.getElementById('pinInput');
-    const pinSubmit = document.getElementById('pinSubmit');
-    const pinErr    = document.getElementById('pinErr');
-    const pinStatus = document.getElementById('pinStatus');
-    const pinOverlay= document.getElementById('pinOverlay');
-    const pin = pinInput.value.trim();
-    if(!pin) return;
-    pinErr.style.display = 'none';
-    pinStatus.textContent = 'Checking…';
-    pinSubmit.disabled = true;
+$('phone').addEventListener('input', () => {
+  const v = $('phone').value.replace(/\D/g,'');
+  $('phone').value = v;
+  known = null;
+  $('hist').style.display='none';
+  $('name').style.display = $('nameLabel').style.display = 'none';
+  $('status').className='status'; $('status').textContent='';
+  if(v.length === 10) lookup(v);
+});
 
-    try {
-      const res = await fetch('/api/auth', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ pin })
-      });
-      if(res.ok){
-        pinOverlay.classList.add('hidden');
-        pinStatus.textContent = '';
-      } else {
-        pinErr.style.display = 'block';
-        pinStatus.textContent = '';
-        pinInput.value = '';
-        pinInput.focus();
-      }
-    } catch(e) {
-      pinStatus.textContent = 'Network error — check your connection.';
-    } finally {
-      pinSubmit.disabled = false;
-    }
-  }
+$('amount').addEventListener('input', updateSummary);
+document.querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => {
+  const p = parseInt(b.dataset.pct);
+  pct = (pct === p) ? 0 : p;
+  document.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', parseInt(c.dataset.pct) === pct));
+  updateSummary();
+}));
 
-  document.addEventListener('DOMContentLoaded', () => {
-    const pinOverlay = document.getElementById('pinOverlay');
-    const pinInput   = document.getElementById('pinInput');
-    const pinSubmit  = document.getElementById('pinSubmit');
+$('save').addEventListener('click', async () => {
+  const phone = $('phone').value, amt = parseFloat($('amount').value);
+  if(phone.length !== 10){ toast('Enter a 10-digit mobile number.'); return; }
+  if(!amt || amt<=0){ toast('Enter the amount.'); return; }
+  const isNew = $('name').style.display !== 'none';
+  const name = isNew ? $('name').value.trim() : (known && known.name);
+  if(isNew && !name){ toast('Enter the customer name.'); return; }
 
-    pinSubmit.addEventListener('click', submitPin);
-    pinInput.addEventListener('keydown', e => { if(e.key === 'Enter') submitPin(); });
-
-    if(isPinCookieSet()){
-      pinOverlay.classList.add('hidden');
-    } else {
-      pinInput.focus();
-    }
-  });
-  /* ---- end PIN overlay ---- */
-
-  let selectedDiscount = 0; // currently selected discount % (0 = none)
-
-  const BUSINESS_NAME = "Noorie Enterprise";
-  const BUSINESS_PHONE = "+91 88666 78666 ";
-  const BUSINESS_ADDRESS = "Mahavir Marg, Near Gujarati Chowk, Anand, 388001";
-
-  const customers = {}; // client-side cache for this session
-
-  async function fetchCustomer(phone){
-    const res = await fetch(`/api/customer?phone=${encodeURIComponent(phone)}`);
-    if(!res.ok) throw new Error("lookup failed");
-    const data = await res.json();
-    customers[phone] = data;
-    return data;
-  }
-
-  async function postPurchase(phone, amount, name){
-    const res = await fetch('/api/purchase', {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ phone, amount, name })
-    });
-    if(!res.ok){
-      const err = await res.json().catch(() => ({}));
-      throw new Error(err.error || "save failed");
-    }
-    const data = await res.json();
-    customers[phone] = { ...data, isNew: false };
-    return customers[phone];
-  }
-
-  let currentPhone = null;
-
-  const searchCard = document.getElementById('searchCard');
-  const receiptCard = document.getElementById('receiptCard');
-  const phoneInput = document.getElementById('phoneInput');
-  const lookupBtn = document.getElementById('lookupBtn');
-  const scanAnotherBtn = document.getElementById('scanAnotherBtn');
-  const addPurchaseBtn = document.getElementById('addPurchaseBtn');
-  const newAmt = document.getElementById('newAmt');
-  const toast = document.getElementById('toast');
-  const waChatBtn = document.getElementById('waChatBtn');
-  const waBillBtn = document.getElementById('waBillBtn');
-  const waRewardBtn = document.getElementById('waRewardBtn');
-
-  function showToast(msg){
-    toast.textContent = msg;
-    toast.classList.add('show');
-    setTimeout(() => toast.classList.remove('show'), 3500);
-  }
-
-  function fmtDate(d){
-    // SQLite's datetime('now') returns "YYYY-MM-DD HH:MM:SS" (space-separated,
-    // no timezone). Normalize to a proper ISO string before parsing.
-    let iso = d.includes('T') ? d : d.replace(' ', 'T');
-    if(!iso.endsWith('Z') && !/[+-]\d\d:\d\d$/.test(iso)) iso += 'Z';
-    const dt = new Date(iso);
-    if(isNaN(dt.getTime())) return d; // fallback: show raw value rather than "Invalid Date"
-    return dt.toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' });
-  }
-
-  function fmtAmt(n){ return "₹" + n.toLocaleString('en-IN'); }
-
-  // Normalize to a WhatsApp-ready international number (assumes India +91
-  // unless the customer's stored phone already has a country code length)
-  function toWaNumber(phone){
-    const digits = phone.replace(/\D/g, '');
-    if(digits.length === 10) return "91" + digits;
-    return digits;
-  }
-
-  function updatePurchaseSummary(){
-    const amount = parseFloat(newAmt.value);
-    const summary = document.getElementById('purchaseSummary');
-    if(!amount || amount <= 0){
-      summary.classList.remove('active');
-      return;
-    }
-    const discountAmt = selectedDiscount ? Math.round(amount * selectedDiscount / 100) : 0;
-    const final = amount - discountAmt;
-    document.getElementById('summaryOriginal').textContent = fmtAmt(amount);
-    const discRow = document.getElementById('summaryDiscountRow');
-    if(selectedDiscount){
-      discRow.style.display = 'flex';
-      document.getElementById('summaryDiscountLabel').textContent = `Discount (${selectedDiscount}%)`;
-      document.getElementById('summaryDiscountAmt').textContent = `- ${fmtAmt(discountAmt)}`;
-    } else {
-      discRow.style.display = 'none';
-    }
-    document.getElementById('summaryFinal').textContent = fmtAmt(final);
-    summary.classList.add('active');
-  }
-
-  function renderCustomer(phone){
-    const cust = customers[phone];
-    const newRow = document.getElementById('newCustRow');
-
-    if(cust.isNew){
-      document.getElementById('custName').textContent = "New customer";
-      newRow.style.display = "block";
-    } else {
-      document.getElementById('custName').textContent = cust.name;
-      newRow.style.display = "none";
-    }
-    document.getElementById('custPhone').textContent = phone;
-
-    const listEl = document.getElementById('historyList');
-    listEl.innerHTML = "";
-    if(cust.history.length === 0){
-      listEl.innerHTML = '<div class="empty-hist">No purchases yet — this will be their first.</div>';
-    } else {
-      [...cust.history].reverse().forEach(p => {
-        const row = document.createElement('div');
-        row.className = "ledger-line";
-        row.innerHTML = `<span class="date">${fmtDate(p.date)}</span><span class="fill"></span><span class="amt">${fmtAmt(p.amount)}</span>`;
-        listEl.appendChild(row);
-      });
-    }
-
-    updatePurchaseSummary();
-  }
-
-  async function showCustomer(phone){
-    currentPhone = phone;
-    searchCard.style.display = "none";
-    receiptCard.classList.add('active');
-    toast.classList.remove('show');
-    newAmt.value = "";
-
-    document.getElementById('custName').textContent = "Loading…";
-    document.getElementById('historyList').innerHTML = "";
-
-    try {
-      await fetchCustomer(phone);
-      renderCustomer(phone);
-    } catch (err) {
-      showToast("Couldn't reach the server — try again.");
-    }
-  }
-
-  function backToSearch(){
-    receiptCard.classList.remove('active');
-    searchCard.style.display = "block";
-    phoneInput.value = "";
-    currentPhone = null;
-  }
-
-  lookupBtn.addEventListener('click', () => {
-    const phone = phoneInput.value.trim();
-    if(phone) showCustomer(phone);
-  });
-  phoneInput.addEventListener('keydown', (e) => {
-    if(e.key === "Enter"){ lookupBtn.click(); }
-  });
-
-  // Discount buttons
-  document.querySelectorAll('.disc-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const pct = parseInt(btn.dataset.pct);
-      if(selectedDiscount === pct){
-        // toggle off if same button clicked again
-        selectedDiscount = 0;
-        btn.classList.remove('selected');
-      } else {
-        selectedDiscount = pct;
-        document.querySelectorAll('.disc-btn').forEach(b => b.classList.remove('selected'));
-        btn.classList.add('selected');
-      }
-      updatePurchaseSummary();
-    });
-  });
-
-  newAmt.addEventListener('input', updatePurchaseSummary);
-
-  addPurchaseBtn.addEventListener('click', async () => {
-    const amt = parseFloat(newAmt.value);
-    if(!amt || amt <= 0){
-      showToast("Enter a valid amount first.");
-      return;
-    }
-
-    const cust = customers[currentPhone];
-    let nameToSend = cust?.name;
-    if(cust?.isNew){
-      const typedName = document.getElementById('newCustName').value.trim();
-      if(!typedName){
-        showToast("Enter the customer's name first.");
-        return;
-      }
-      nameToSend = typedName;
-    }
-
-    const discountAmt = selectedDiscount ? Math.round(amt * selectedDiscount / 100) : 0;
-    const finalAmt = amt - discountAmt;
-
-    addPurchaseBtn.disabled = true;
-    addPurchaseBtn.textContent = "Saving…";
-    try {
-      await postPurchase(currentPhone, finalAmt, nameToSend);
-      // Reset discount selection
-      selectedDiscount = 0;
-      document.querySelectorAll('.disc-btn').forEach(b => b.classList.remove('selected'));
-      document.getElementById('purchaseSummary').classList.remove('active');
-      newAmt.value = "";
-      renderCustomer(currentPhone);
-      showToast(discountAmt ? `Saved ₹${finalAmt.toLocaleString('en-IN')} (${amt.toLocaleString('en-IN')} − ${discountAmt.toLocaleString('en-IN')} discount).` : "Purchase added.");
-    } catch (err) {
-      showToast("Couldn't save — " + err.message);
-    } finally {
-      addPurchaseBtn.disabled = false;
-      addPurchaseBtn.textContent = "Add purchase";
-    }
-  });
-
-  waChatBtn.addEventListener('click', () => {
-    if(!currentPhone) return;
-    window.open(`https://wa.me/${toWaNumber(currentPhone)}`, '_blank');
-  });
-
-  // Draws a bill/receipt as a canvas image, returns a Promise<Blob>
-  function loadImage(src){
-    return new Promise((resolve, reject) => {
-      const img = new Image();
-      img.crossOrigin = "anonymous";
-      img.onload = () => resolve(img);
-      img.onerror = reject;
-      img.src = src;
-    });
-  }
-
-  async function generateBillImage(cust, purchase, pct){
-    const W = 640, H = 820;
-    const canvas = document.createElement('canvas');
-    canvas.width = W; canvas.height = H;
-    const ctx = canvas.getContext('2d');
-
-    const logoImg = await loadImage('/round%20logo.jpg').catch(() => null);
-
-    // Background
-    ctx.fillStyle = "#F6F2E9";
-    ctx.fillRect(0, 0, W, H);
-    ctx.strokeStyle = "#DCD4C0";
-    ctx.lineWidth = 2;
-    ctx.strokeRect(16, 16, W - 32, H - 32);
-
-    let y = 70;
-
-    // Logo circle
-    if(logoImg){
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(W / 2, y, 40, 0, Math.PI * 2);
-      ctx.closePath();
-      ctx.clip();
-      ctx.drawImage(logoImg, W / 2 - 40, y - 40, 80, 80);
-      ctx.restore();
-      ctx.beginPath();
-      ctx.arc(W / 2, y, 40, 0, Math.PI * 2);
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = "#C99A3E";
-      ctx.stroke();
-    } else {
-      ctx.beginPath();
-      ctx.arc(W / 2, y, 40, 0, Math.PI * 2);
-      ctx.fillStyle = "#F6F2E9";
-      ctx.fill();
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = "#C99A3E";
-      ctx.stroke();
-      ctx.fillStyle = "#1F3A34";
-      ctx.font = "bold 34px Georgia, serif";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText("N", W / 2, y + 3);
-    }
-
-    y += 70;
-    ctx.fillStyle = "#C99A3E";
-    ctx.font = "600 13px Arial";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "alphabetic";
-    ctx.fillText("N O O R I E   E N T E R P R I S E", W / 2, y);
-
-    y += 34;
-    ctx.fillStyle = "#2B2620";
-    ctx.font = "bold 26px Georgia, serif";
-    ctx.fillText("Purchase Receipt", W / 2, y);
-
-    y += 26;
-    ctx.fillStyle = "#6B6455";
-    ctx.font = "13px Arial";
-    ctx.fillText(BUSINESS_ADDRESS, W / 2, y);
-    y += 20;
-    ctx.fillText(BUSINESS_PHONE, W / 2, y);
-
-    y += 30;
-    ctx.strokeStyle = "#DCD4C0";
-    ctx.setLineDash([4, 4]);
-    ctx.beginPath();
-    ctx.moveTo(60, y);
-    ctx.lineTo(W - 60, y);
-    ctx.stroke();
-    ctx.setLineDash([]);
-
-    y += 44;
-    ctx.textAlign = "left";
-    ctx.fillStyle = "#2B2620";
-    ctx.font = "600 16px Arial";
-    ctx.fillText("Customer", 60, y);
-    ctx.textAlign = "right";
-    ctx.fillText(cust.name || '', W - 60, y);
-
-    y += 30;
-    ctx.textAlign = "left";
-    ctx.fillStyle = "#6B6455";
-    ctx.font = "13px Arial";
-    ctx.fillText("Phone", 60, y);
-    ctx.textAlign = "right";
-    ctx.fillText(currentPhone, W - 60, y);
-
-    y += 26;
-    ctx.textAlign = "left";
-    ctx.fillText("Date", 60, y);
-    ctx.textAlign = "right";
-    ctx.fillText(fmtDate(purchase.date), W - 60, y);
-
-    y += 40;
-    ctx.strokeStyle = "#DCD4C0";
-    ctx.setLineDash([4, 4]);
-    ctx.beginPath();
-    ctx.moveTo(60, y);
-    ctx.lineTo(W - 60, y);
-    ctx.stroke();
-    ctx.setLineDash([]);
-
-    y += 44;
-    ctx.textAlign = "left";
-    ctx.fillStyle = "#2B2620";
-    ctx.font = "16px Arial";
-    ctx.fillText("Purchase amount", 60, y);
-    ctx.textAlign = "right";
-    ctx.font = "600 16px Arial";
-    ctx.fillText(fmtAmt(purchase.amount), W - 60, y);
-
-    let finalTotal = purchase.amount;
-    if(pct){
-      y += 32;
-      ctx.textAlign = "left";
-      ctx.fillStyle = "#A87F2C";
-      ctx.font = "16px Arial";
-      ctx.fillText(`Discount (${pct}%)`, 60, y);
-      const discountAmt = Math.round(purchase.amount * pct / 100);
-      finalTotal = purchase.amount - discountAmt;
-      ctx.textAlign = "right";
-      ctx.fillText(`- ${fmtAmt(discountAmt)}`, W - 60, y);
-    }
-
-    y += 30;
-    ctx.strokeStyle = "#1F3A34";
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.moveTo(60, y);
-    ctx.lineTo(W - 60, y);
-    ctx.stroke();
-
-    y += 40;
-    ctx.textAlign = "left";
-    ctx.fillStyle = "#1F3A34";
-    ctx.font = "bold 20px Georgia, serif";
-    ctx.fillText("Total", 60, y);
-    ctx.textAlign = "right";
-    ctx.fillText(fmtAmt(Math.round(finalTotal)), W - 60, y);
-
-    ctx.textAlign = "center";
-    ctx.fillStyle = "#8FA69B";
-    ctx.font = "italic 14px Georgia, serif";
-    ctx.fillText("Thank you for shopping with us!", W / 2, H - 60);
-
-    return new Promise(resolve => canvas.toBlob(resolve, "image/png"));
-  }
-
-  waBillBtn.addEventListener('click', async () => {
-    const cust = customers[currentPhone];
-    if(!cust || cust.history.length === 0){
-      showToast("No purchases to send yet.");
-      return;
-    }
-    const last = cust.history[cust.history.length - 1];
-    const pct = 0; // discount already baked into saved amount
-
-    waBillBtn.disabled = true;
-    const originalLabel = waBillBtn.textContent;
-    waBillBtn.textContent = "Preparing image…";
-
-    try {
-      const blob = await generateBillImage(cust, last, pct);
-
-      // Unique filename per customer + date — avoids browser's "file already exists" prompt
-      const safeName = (cust.name || 'customer').replace(/[^a-zA-Z0-9\u0900-\u097F]/g, '_').slice(0, 20);
-      const dateStr = new Date().toISOString().slice(0, 10);
-      const filename = `Noorie_Bill_${safeName}_${dateStr}.png`;
-
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-
-      showToast("Bill image downloaded — tap 📎 in the chat to attach it.");
-      window.open(`https://wa.me/${toWaNumber(currentPhone)}`, '_blank');
-    } catch (err) {
-      showToast("Couldn't generate bill image.");
-    } finally {
-      waBillBtn.disabled = false;
-      waBillBtn.textContent = originalLabel;
-    }
-  });
-
-  waRewardBtn.addEventListener('click', () => {
-    const cust = customers[currentPhone];
-    if(!cust) return;
-    const msg = `Hi ${cust.name || ''}, here's your purchase summary from Noorie Enterprise!\n\nTotal purchases: ${cust.history.length}\nLast visit: ${cust.history.length ? fmtDate(cust.history[cust.history.length-1].date) : '—'}\n\nWe look forward to seeing you again!`;
-    window.open(`https://wa.me/${toWaNumber(currentPhone)}?text=${encodeURIComponent(msg)}`, '_blank');
-  });
-
-  scanAnotherBtn.addEventListener('click', backToSearch);
-  document.getElementById('backBtnTop').addEventListener('click', backToSearch);
+  const total = amt - (pct ? Math.round(amt*pct/100) : 0);
+  $('save').disabled = true; $('save').textContent = 'Saving…';
+  try{
+    const r = await fetch('/api/purchase',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({phone, amount: total, name})});
+    const d = await r.json().catch(()=>({}));
+    if(!r.ok) throw new Error(d.error || 'save failed');
+    toast(`Saved ${rupee(total)} for ${d.name}`);
+    known = d;
+    $('name').style.display = $('nameLabel').style.display = 'none';
+    $('status').className='status ok'; $('status').textContent = d.name;
+    showHistory(d.history || []);
+    $('amount').value=''; pct=0;
+    document.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));
+    updateSummary();
+  }catch(e){ toast("Couldn't save — " + e.message); }
+  finally{ $('save').disabled=false; $('save').textContent='Save'; }
+});
 </script>
-
-<!-- PIN overlay (same approach as bill.noorie.in — app is visible behind it) -->
-<div id="pinOverlay">
-  <div class="pin-box">
-    <img src="/round%20logo.jpg" alt="Noorie">
-    <h2>Noorie CRM</h2>
-    <p>Enter PIN to continue</p>
-    <div class="pin-err" id="pinErr">Incorrect PIN — try again.</div>
-    <input type="password" id="pinInput" inputmode="numeric" placeholder="· · · ·" autocomplete="off">
-    <button class="btn btn-primary" id="pinSubmit">Unlock</button>
-    <div class="pin-status" id="pinStatus"></div>
-  </div>
-</div>
-
 </body>
 </html>
