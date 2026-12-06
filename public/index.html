@@ -36,6 +36,7 @@
   .summary .total{ font-weight:700; border-top:1px dashed var(--line); padding-top:6px; margin-top:6px; }
   button.save{ width:100%; margin-top:16px; padding:16px; font-size:18px; font-weight:700; border:none; border-radius:10px; background:var(--ink); color:var(--paper); cursor:pointer; }
   button.save:disabled{ opacity:.5; }
+  button.wa{ width:100%; margin-top:10px; padding:16px; font-size:17px; font-weight:700; border:none; border-radius:10px; background:#25D366; color:#fff; cursor:pointer; }
   .toast{ margin-top:12px; padding:10px 12px; border-radius:8px; background:var(--ink); color:var(--paper); font-size:15px; display:none; }
   .toast.on{ display:block; }
   .hist{ margin-top:18px; }
@@ -74,6 +75,7 @@
     </div>
 
     <button class="save" id="save">Save</button>
+    <button class="wa" id="wa" style="display:none;">💬 Open WhatsApp chat</button>
     <div class="toast" id="toast"></div>
 
     <div class="hist" id="hist" style="display:none;">
@@ -141,7 +143,13 @@ $('phone').addEventListener('input', () => {
   $('hist').style.display='none';
   $('name').style.display = $('nameLabel').style.display = 'none';
   $('status').className='status'; $('status').textContent='';
+  $('wa').style.display = v.length === 10 ? 'block' : 'none';
   if(v.length === 10) lookup(v);
+});
+
+$('wa').addEventListener('click', () => {
+  const phone = $('phone').value;
+  if(phone.length === 10) window.open('https://wa.me/91' + phone, '_blank');
 });
 
 $('amount').addEventListener('input', updateSummary);
