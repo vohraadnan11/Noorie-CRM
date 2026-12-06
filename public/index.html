@@ -157,8 +157,8 @@ $('save').addEventListener('click', async () => {
   if(phone.length !== 10){ toast('Enter a 10-digit mobile number.'); return; }
   if(!amt || amt<=0){ toast('Enter the amount.'); return; }
   const isNew = $('name').style.display !== 'none';
-  const name = isNew ? $('name').value.trim() : (known && known.name);
-  if(isNew && !name){ toast('Enter the customer name.'); return; }
+  const name = (isNew ? $('name').value.trim() : null) || (known && known.name) || phone;
+  // name is optional — fall back to the phone number if not entered
 
   const total = amt - (pct ? Math.round(amt*pct/100) : 0);
   $('save').disabled = true; $('save').textContent = 'Saving…';
