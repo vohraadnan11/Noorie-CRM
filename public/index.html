@@ -42,6 +42,17 @@
   .hist{ margin-top:18px; }
   .hist h3{ margin:0 0 8px; font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:var(--soft); }
   .row{ display:flex; justify-content:space-between; padding:7px 0; border-bottom:1px dotted var(--line); font-size:16px; }
+  .phone-wrap{ position:relative; }
+  .suggestions{ position:absolute; left:0; right:0; top:calc(100% + 4px); background:#fff;
+    border:1px solid var(--gold); border-radius:10px; z-index:99; overflow:hidden;
+    box-shadow:0 8px 24px rgba(0,0,0,.18); display:none; }
+  .suggestions.open{ display:block; }
+  .sug-item{ padding:12px 14px; cursor:pointer; display:flex; justify-content:space-between;
+    align-items:center; border-bottom:1px solid var(--line); font-size:16px; }
+  .sug-item:last-child{ border:none; }
+  .sug-item:hover,.sug-item.active{ background:#FBF3E1; }
+  .sug-name{ font-weight:600; }
+  .sug-phone{ font-size:14px; color:var(--soft); font-family:monospace; }
   @media (min-width:768px){ body{ font-size:19px; padding-top:48px; } .app{ max-width:560px; } }
 </style>
 </head>
@@ -54,7 +65,10 @@
 
   <div class="card">
     <label for="phone">Mobile number</label>
-    <input id="phone" type="tel" inputmode="numeric" maxlength="10" placeholder="10-digit number" autocomplete="off">
+    <div class="phone-wrap">
+      <input id="phone" type="tel" inputmode="numeric" maxlength="10" placeholder="Type number or name…" autocomplete="off">
+      <div class="suggestions" id="suggestions"></div>
+    </div>
     <div class="status" id="status"></div>
 
     <label for="name" id="nameLabel" style="display:none;">Customer name</label>
@@ -136,16 +150,75 @@ async function lookup(phone){
   }
 }
 
+let searchTimer = null;
+let activeIdx = -1;
+
+function closeSuggestions(){
+  $('suggestions').classList.remove('open');
+  $('suggestions').innerHTML = '';
+  activeIdx = -1;
+}
+
+function selectSuggestion(phone, name){
+  $('phone').value = phone;
+  closeSuggestions();
+  known = null;
+  $('wa').style.display = 'block';
+  $('name').style.display = $('nameLabel').style.display = 'none';
+  $('status').className = 'status ok'; $('status').textContent = name || phone;
+  lookup(phone);
+}
+
+function renderSuggestions(items){
+  const box = $('suggestions');
+  if(!items.length){ closeSuggestions(); return; }
+  box.innerHTML = items.map((c,i) =>
+    `<div class="sug-item" data-i="${i}" data-phone="${c.phone}" data-name="${c.name||''}">
+      <span class="sug-name">${c.name || c.phone}</span>
+      <span class="sug-phone">${c.phone}</span>
+    </div>`).join('');
+  box.classList.add('open');
+  box.querySelectorAll('.sug-item').forEach(el => {
+    el.addEventListener('mousedown', e => { e.preventDefault(); selectSuggestion(el.dataset.phone, el.dataset.name); });
+  });
+}
+
+async function runSearch(q){
+  if(!q){ closeSuggestions(); return; }
+  try{
+    const r = await fetch('/api/search?q=' + encodeURIComponent(q));
+    renderSuggestions(await r.json());
+  }catch(e){ closeSuggestions(); }
+}
+
 $('phone').addEventListener('input', () => {
-  const v = $('phone').value.replace(/\D/g,'');
-  $('phone').value = v;
+  const v = $('phone').value;
   known = null;
   $('hist').style.display='none';
   $('name').style.display = $('nameLabel').style.display = 'none';
   $('status').className='status'; $('status').textContent='';
-  $('wa').style.display = v.length === 10 ? 'block' : 'none';
-  if(v.length === 10) lookup(v);
+  $('wa').style.display = 'none';
+  clearTimeout(searchTimer);
+  if(v.length === 10 && /^\d+$/.test(v)){
+    closeSuggestions();
+    $('wa').style.display = 'block';
+    lookup(v);
+  } else {
+    searchTimer = setTimeout(() => runSearch(v), 250);
+  }
 });
+
+$('phone').addEventListener('keydown', e => {
+  const items = $('suggestions').querySelectorAll('.sug-item');
+  if(!items.length) return;
+  if(e.key === 'ArrowDown'){ e.preventDefault(); activeIdx = Math.min(activeIdx+1, items.length-1); }
+  else if(e.key === 'ArrowUp'){ e.preventDefault(); activeIdx = Math.max(activeIdx-1, 0); }
+  else if(e.key === 'Enter' && activeIdx >= 0){ e.preventDefault(); const el = items[activeIdx]; selectSuggestion(el.dataset.phone, el.dataset.name); return; }
+  else if(e.key === 'Escape'){ closeSuggestions(); return; }
+  items.forEach((el,i) => el.classList.toggle('active', i === activeIdx));
+});
+
+document.addEventListener('click', e => { if(!e.target.closest('.phone-wrap')) closeSuggestions(); });
 
 $('wa').addEventListener('click', () => {
   const phone = $('phone').value;

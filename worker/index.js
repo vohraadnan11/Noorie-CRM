@@ -57,6 +57,7 @@ export default {
     const url = new URL(request.url);
     try {
       if (url.pathname === "/api/customer" && request.method === "GET") return await handleGetCustomer(request, env);
+      if (url.pathname === "/api/search"   && request.method === "GET") return await handleSearchCustomers(request, env);
       if (url.pathname === "/api/purchase" && request.method === "POST") return await handlePostPurchase(request, env);
     } catch (err) {
       return Response.json({ error: "server error", detail: String(err) }, { status: 500 });
@@ -64,3 +65,13 @@ export default {
     return env.ASSETS.fetch(request);
   }
 };
+
+async function handleSearchCustomers(request, env) {
+  const url = new URL(request.url);
+  const q = (url.searchParams.get("q") || "").trim();
+  if (!q) return Response.json([]);
+  const { results } = await env.DB.prepare(
+    "SELECT phone, name FROM customers WHERE phone LIKE ?1 OR name LIKE ?1 ORDER BY phone LIMIT 6"
+  ).bind(`%${q}%`).all();
+  return Response.json(results || []);
+}
