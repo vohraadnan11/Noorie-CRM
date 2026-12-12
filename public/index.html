@@ -74,6 +74,9 @@
     <label for="name" id="nameLabel" style="display:none;">Customer name</label>
     <input id="name" type="text" placeholder="Name" style="display:none;" autocomplete="off">
 
+    <label for="product">Product</label>
+    <input id="product" type="text" placeholder="e.g. Attar 12ml" autocomplete="off">
+
     <label for="amount">Amount (₹)</label>
     <input id="amount" type="number" inputmode="numeric" min="0" placeholder="0">
 
@@ -90,6 +93,7 @@
 
     <button class="save" id="save">Save</button>
     <button class="wa" id="wa" style="display:none;">💬 Open WhatsApp chat</button>
+    <button class="wa" id="sendBill" style="display:none; background:#128C7E;">🧾 Send bill on WhatsApp</button>
     <div class="toast" id="toast"></div>
 
     <div class="hist" id="hist" style="display:none;">
@@ -129,7 +133,7 @@ function updateSummary(){
 function showHistory(h){
   $('hist').style.display = h.length ? 'block' : 'none';
   $('histList').innerHTML = [...h].reverse().slice(0,8)
-    .map(p=>`<div class="row"><span>${fmtDate(p.date)}</span><b>${rupee(p.amount)}</b></div>`).join('');
+    .map(p=>`<div class="row"><span>${fmtDate(p.date)}${p.product ? ' · '+p.product : ''}</span><b>${rupee(p.amount)}</b></div>`).join('');
 }
 
 async function lookup(phone){
@@ -164,6 +168,7 @@ function selectSuggestion(phone, name){
   closeSuggestions();
   known = null;
   $('wa').style.display = 'block';
+  $('sendBill').style.display = 'none';
   $('name').style.display = $('nameLabel').style.display = 'none';
   $('status').className = 'status ok'; $('status').textContent = name || phone;
   lookup(phone);
@@ -198,6 +203,7 @@ $('phone').addEventListener('input', () => {
   $('name').style.display = $('nameLabel').style.display = 'none';
   $('status').className='status'; $('status').textContent='';
   $('wa').style.display = 'none';
+  $('sendBill').style.display = 'none';
   clearTimeout(searchTimer);
   if(v.length === 10 && /^\d+$/.test(v)){
     closeSuggestions();
@@ -235,6 +241,7 @@ document.querySelectorAll('.chip').forEach(b => b.addEventListener('click', () =
 
 $('save').addEventListener('click', async () => {
   const phone = $('phone').value, amt = parseFloat($('amount').value);
+  const product = $('product').value.trim();
   if(phone.length !== 10){ toast('Enter a 10-digit mobile number.'); return; }
   if(!amt || amt<=0){ toast('Enter the amount.'); return; }
   const isNew = $('name').style.display !== 'none';
@@ -245,7 +252,7 @@ $('save').addEventListener('click', async () => {
   $('save').disabled = true; $('save').textContent = 'Saving…';
   try{
     const r = await fetch('/api/purchase',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({phone, amount: total, name})});
+      body:JSON.stringify({phone, amount: total, name, product})});
     const d = await r.json().catch(()=>({}));
     if(!r.ok) throw new Error(d.error || 'save failed');
     toast(`Saved ${rupee(total)} for ${d.name}`);
@@ -253,11 +260,28 @@ $('save').addEventListener('click', async () => {
     $('name').style.display = $('nameLabel').style.display = 'none';
     $('status').className='status ok'; $('status').textContent = d.name;
     showHistory(d.history || []);
-    $('amount').value=''; pct=0;
+
+    // Build the "Send bill" WhatsApp message for this exact purchase
+    let msg = `Hi ${d.name}, thank you for your purchase from Noorie Enterprise!\n\n`;
+    if(product) msg += `Item: ${product}\n`;
+    msg += `Amount: ${rupee(total)}`;
+    if(pct) msg += ` (${pct}% discount applied, original ${rupee(amt)})`;
+    msg += `\n\nThank you for shopping with us!`;
+    $('sendBill').dataset.msg = msg;
+    $('sendBill').dataset.phone = phone;
+    $('sendBill').style.display = 'block';
+
+    $('product').value = ''; $('amount').value=''; pct=0;
     document.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));
     updateSummary();
   }catch(e){ toast("Couldn't save — " + e.message); }
   finally{ $('save').disabled=false; $('save').textContent='Save'; }
+});
+
+$('sendBill').addEventListener('click', () => {
+  const phone = $('sendBill').dataset.phone;
+  const msg = $('sendBill').dataset.msg || '';
+  window.open('https://wa.me/91' + phone + '?text=' + encodeURIComponent(msg), '_blank');
 });
 </script>
 </body>

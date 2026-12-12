@@ -13,7 +13,7 @@ async function handleGetCustomer(request, env) {
   if (!customer) return Response.json({ phone, name: null, history: [], isNew: true });
 
   const { results: history } = await env.DB.prepare(
-    "SELECT amount, date FROM purchases WHERE phone = ? ORDER BY date ASC"
+    "SELECT amount, product, date FROM purchases WHERE phone = ? ORDER BY date ASC"
   ).bind(phone).all();
 
   return Response.json({ phone, name: customer.name, history, isNew: false });
@@ -28,6 +28,7 @@ async function handlePostPurchase(request, env) {
   const phone = (body.phone || "").trim();
   const amount = Number(body.amount);
   const name = (body.name || "").trim();
+  const product = (body.product || "").trim();
 
   if (!phone || !amount || amount <= 0) {
     return Response.json({ error: "phone and a positive amount are required" }, { status: 400 });
@@ -42,11 +43,11 @@ async function handlePostPurchase(request, env) {
     await env.DB.prepare("INSERT INTO customers (phone, name) VALUES (?, ?)").bind(phone, name).run();
   }
 
-  await env.DB.prepare("INSERT INTO purchases (phone, amount) VALUES (?, ?)").bind(phone, amount).run();
+  await env.DB.prepare("INSERT INTO purchases (phone, amount, product) VALUES (?, ?, ?)").bind(phone, amount, product).run();
 
   const finalName = existing ? existing.name : name;
   const { results: history } = await env.DB.prepare(
-    "SELECT amount, date FROM purchases WHERE phone = ? ORDER BY date ASC"
+    "SELECT amount, product, date FROM purchases WHERE phone = ? ORDER BY date ASC"
   ).bind(phone).all();
 
   return Response.json({ phone, name: finalName, history });
